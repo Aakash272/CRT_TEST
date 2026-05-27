@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payslip Microservice Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #fce4ec);
+        }
+
+        .header {
+            background: #1e3c72;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 70%;
+            margin: auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 30%;
+            padding: 10px;
+            margin: 8px 5px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: #1e88e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #1565c0;
+        }
+
+        .result {
+            font-size: 22px;
+            color: green;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    💼 Payslip Microservice Dashboard
+</div>
+
+<div class="container">
+
+    <!-- EMPLOYEE -->
+    <div class="card">
+        <h2>👨 Employee Service</h2>
+
+        <input id="empId" placeholder="Employee ID">
+        <input id="empName" placeholder="Name">
+        <input id="empSalary" placeholder="Basic Salary">
+
+        <br><br>
+        <button onclick="addEmployee()">Add Employee</button>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div class="card">
+        <h2>📅 Attendance Service</h2>
+
+        <input id="attEmpId" placeholder="Employee ID">
+        <input id="daysPresent" placeholder="Days Present">
+
+        <br><br>
+        <button onclick="addAttendance()">Add Attendance</button>
+    </div>
+
+    <!-- PAYSLIP -->
+    <div class="card">
+        <h2>💰 Payslip Calculation</h2>
+
+        <input id="salaryEmpId" placeholder="Employee ID">
+
+        <br><br>
+        <button onclick="getSalary()">Get Salary</button>
+
+        <div class="result" id="result"></div>
+    </div>
+
+</div>
+
+<script>
+
+    const EMPLOYEE_URL = "http://localhost:8081/employee";
+    const ATTENDANCE_URL = "http://localhost:8082/attendance";
+    const PAYSLIP_URL = "http://localhost:8083/payslip";
+
+    // ADD EMPLOYEE
+    function addEmployee() {
+        fetch(EMPLOYEE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                id: document.getElementById("empId").value,
+                name: document.getElementById("empName").value,
+                basicSalary: document.getElementById("empSalary").value
+            })
+        })
+        .then(() => alert("Employee Added Successfully"));
+    }
+
+    // ADD ATTENDANCE
+    function addAttendance() {
+        fetch(ATTENDANCE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                employeeId: document.getElementById("attEmpId").value,
+                daysPresent: document.getElementById("daysPresent").value
+            })
+        })
+        .then(() => alert("Attendance Added Successfully"));
+    }
+
+    // GET SALARY
+    function getSalary() {
+        let id = document.getElementById("salaryEmpId").value;
+
+        fetch(PAYSLIP_URL + "/" + id)
+        .then(res => res.text())
+        .then(data => {
+            document.getElementById("result").innerText =
+                "Salary = " + data;
+        });
+    }
+
+</script>
+
+</body>
+</html>
